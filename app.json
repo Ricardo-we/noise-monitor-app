@@ -8,7 +8,11 @@
     "scheme": "noisemonitor",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Allow noise-monitor to access microphone for noise measurement",
+        "NSLocationWhenInUseUsageDescription": "Allow noise-monitor to access location for noise readings"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +21,19 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "RECORD_AUDIO",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "package": "com.ricardo0406dev.noisemonitor"
     },
     "web": {
       "output": "static",
@@ -32,8 +48,29 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow noise-monitor to access microphone for noise measurement"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow noise-monitor to access location for noise readings"
+        }
+      ],
+      "expo-asset"
     ],
+    "extra": {
+      "neonBaseUrl": "https://ep-wild-block-b53bj72p.c-7.us-east-2.aws.neon.tech/neondb",
+      "appSecret": "your-app-secret-change-in-production",
+      "router": {},
+      "eas": {
+        "projectId": "a4d3a21c-5dc0-44ac-afb7-7550dd8c4441"
+      }
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
