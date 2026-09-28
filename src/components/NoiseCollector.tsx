@@ -4,6 +4,7 @@ import { ReadingSummary } from "@/domain/measurements";
 import { useNoiseCollection } from "@/hooks/useNoiseCollection";
 import { useCallback, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -12,7 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CircularRecordButton } from "./CircularRecordButton";
-import { StudentIdInput } from "./StudentIdInput";
+import { StudentSetup } from "./StudentSetup";
 
 const formatDb = (db: number) => Math.round(db * 10) / 10;
 const formatDuration = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
@@ -24,7 +25,8 @@ export function NoiseCollector() {
 
   const {
     studentId,
-    setStudentId,
+    studentIdStatus,
+    registerStudent,
     isCollecting,
     isRecording,
     metrics,
@@ -43,6 +45,22 @@ export function NoiseCollector() {
     setTimeout(() => setToast(null), TOAST_MS);
   }, [collect]);
 
+  // Storage has not answered yet: asking for the carné now would flash the
+  // setup screen on every launch of an already registered student.
+  if (studentIdStatus === "loading") {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.loading}>
+          <ActivityIndicator color="#208AEF" size="large" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (studentIdStatus === "unregistered") {
+    return <StudentSetup onRegistered={registerStudent} />;
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
@@ -52,15 +70,6 @@ export function NoiseCollector() {
         <View style={styles.header}>
           <Text style={styles.title}>Noise Monitor</Text>
           <Text style={styles.subtitle}>Medición de ruido ambiental</Text>
-        </View>
-
-        <View style={styles.inputSection}>
-          <StudentIdInput
-            value={studentId}
-            onChangeText={setStudentId}
-            disabled={isCollecting}
-            error={error ?? undefined}
-          />
         </View>
 
         <View style={styles.buttonSection}>
@@ -121,6 +130,8 @@ export function NoiseCollector() {
           </View>
         )}
 
+        <Text style={styles.studentId}>Carné: {studentId}</Text>
+
         <Text style={styles.footer}>
           Necesitas conexión a internet para guardar cada medición.
         </Text>
@@ -145,6 +156,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "700", color: "#208AEF" },
   subtitle: { fontSize: 15, color: "#6B7280" },
   inputSection: { width: "100%", maxWidth: 360, alignSelf: "center" },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center" },
   buttonSection: {
     alignItems: "center",
     marginTop: Spacing.four,
@@ -221,8 +233,15 @@ const styles = StyleSheet.create({
   },
   toastTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   toastBody: { color: "#FFFFFF", fontSize: 12, textAlign: "center" },
-  footer: {
+  studentId: {
     marginTop: "auto",
+    marginBottom: Spacing.half,
+    textAlign: "center",
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#6B7280",
+  },
+  footer: {
     textAlign: "center",
     fontSize: 12,
     color: "#9CA3AF",
