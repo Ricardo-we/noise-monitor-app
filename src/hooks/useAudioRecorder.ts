@@ -132,8 +132,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
       return finalMetrics;
     } catch (error) {
       // The `start` promise must always settle, even on failure.
-      const failure =
-        error instanceof Error ? error : new Error(String(error));
+      const failure = error instanceof Error ? error : new Error(String(error));
       finish.reject(failure);
       return null;
     }
@@ -162,4 +161,18 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
   );
 
   return { isRecording, metrics, start, stop, requestPermissions };
+}
+
+const DEFAULT_CALIBRATION_OFFSET = 100;
+const NO_SIGNAL_THRESHOLD = -160;
+
+function dbfsToSpl(
+  dbfs: number,
+  offset = DEFAULT_CALIBRATION_OFFSET,
+): number | null {
+  if (dbfs <= NO_SIGNAL_THRESHOLD) {
+    return null;
+  }
+
+  return Number((dbfs + offset).toFixed(1));
 }
