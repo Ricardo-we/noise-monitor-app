@@ -26,3 +26,32 @@ export interface AudioMetrics {
   avgDb: number;
   durationMs: number;
 }
+
+/** Row the API returns after storing a reading. */
+export interface SaveAudioRecordResult {
+  reading_id: string;
+  student_id: string;
+  metric: NoiseMetric;
+  value_db: number;
+  created_at: string;
+}
+
+/** 201 envelope of `POST /api/save-audio-record`. */
+export interface SaveAudioRecordResponse {
+  data: SaveAudioRecordResult;
+}
+
+export interface SaveAudioRecordErrorDetail {
+  path: string;
+  message: string;
+  code: string;
+}
+
+/** Error envelope shared by every status the API returns. */
+export interface SaveAudioRecordError {
+  error: {
+    code: string;
+    message: string;
+    details?: SaveAudioRecordErrorDetail[];
+  };
+}

@@ -1,3 +1,4 @@
+import { saveAudioRecords } from "@/api/readings";
 import {
   APP_VERSION,
   DEVICE_MODEL,
@@ -9,7 +10,6 @@ import {
   summarizeReadings,
   toReadings,
 } from "@/domain/measurements";
-import { submitReadings } from "@/services/api";
 import {
   getCurrentCoordinates,
   requestLocationPermission,
@@ -19,11 +19,13 @@ import { generateAuthHash } from "@/utils/hash";
 import { useCallback, useState } from "react";
 import { Vibration } from "react-native";
 import { useAudioRecorder } from "./useAudioRecorder";
-import { useStudentId } from "./useStudentId";
+import { StudentIdStatus, useStudentId } from "./useStudentId";
 
 export interface UseNoiseCollectionReturn {
   studentId: string;
-  setStudentId: (id: string) => void;
+  studentIdStatus: StudentIdStatus;
+  /** Saves the carné on first launch; afterwards the app never asks again. */
+  registerStudent: (id: string) => Promise<void>;
   isCollecting: boolean;
   isRecording: boolean;
   metrics: AudioMetrics;
@@ -36,14 +38,14 @@ export interface UseNoiseCollectionReturn {
 
 /**
  * Orchestrates one measurement: acquire, map to rows, upload. The steps
- * themselves live in `domain/` (pure) and `services/` (IO), so this hook only
- * has to care about the order they run in.
+ * themselves live in `domain/` (pure), `api/` and `services/` (IO), so this
+ * hook only has to care about the order they run in.
  */
 export function useNoiseCollection(): UseNoiseCollectionReturn {
   const [isCollecting, setIsCollecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { studentId, setStudentId, remember } = useStudentId();
+  const { studentId, status: studentIdStatus, register } = useStudentId();
   const {
     isRecording,
     metrics,
@@ -55,9 +57,11 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
   const collect = useCallback(async (): Promise<ReadingSummary | null> => {
     if (isCollecting) return null;
 
+    // The carné is validated and persisted by the setup screen, so reaching
+    // this point already means the student is registered.
     const id = studentId.trim();
     if (!id) {
-      setError("Ingresa tu carné de estudiante.");
+      setError("Registra tu carné de estudiante.");
       return null;
     }
 
@@ -102,8 +106,7 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
         appVersion: APP_VERSION,
       });
 
-      await submitReadings(readings);
-      await remember(id);
+      await saveAudioRecords(readings);
       return summarizeReadings(readings);
     } catch (err) {
       setError(
@@ -115,7 +118,7 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
     } finally {
       setIsCollecting(false);
     }
-  }, [isCollecting, studentId, requestMic, start, remember]);
+  }, [isCollecting, studentId, requestMic, start]);
 
   const stopCollecting = useCallback(async () => {
     Vibration.vibrate(50);
@@ -126,7 +129,8 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
 
   return {
     studentId,
-    setStudentId,
+    studentIdStatus,
+    registerStudent: register,
     isCollecting,
     isRecording,
     metrics,

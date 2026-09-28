@@ -1,4 +1,5 @@
 import { StyleSheet, TextInput, View, Text } from 'react-native';
+import { API_LIMITS } from '@/api/config';
 import { Spacing } from '@/constants/spacing';
 
 interface StudentIdInputProps {
@@ -7,6 +8,7 @@ interface StudentIdInputProps {
   placeholder?: string;
   error?: string;
   disabled?: boolean;
+  autoFocus?: boolean;
 }
 
 export function StudentIdInput({ 
@@ -15,6 +17,7 @@ export function StudentIdInput({
   placeholder = 'Carne de estudiante',
   error,
   disabled = false,
+  autoFocus = false,
 }: StudentIdInputProps) {
   return (
     <View style={styles.container}>
@@ -31,6 +34,8 @@ export function StudentIdInput({
           placeholder={placeholder}
           placeholderTextColor='#888'
           editable={!disabled}
+          maxLength={API_LIMITS.studentIdMaxLength}
+          autoFocus={autoFocus}
           autoCapitalize="none"
           autoCorrect={false}
           spellCheck={false}

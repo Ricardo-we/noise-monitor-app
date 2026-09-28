@@ -64,7 +64,7 @@
       "expo-asset"
     ],
     "extra": {
-      "neonBaseUrl": "https://ep-wild-block-b53bj72p.c-7.us-east-2.aws.neon.tech/neondb",
+      "apiUrl": "http://192.168.1.15:3000",
       "appSecret": "your-app-secret-change-in-production",
       "router": {},
       "eas": {
