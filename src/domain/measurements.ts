@@ -23,35 +23,32 @@ export interface DeviceContext {
 
 export type ReadingSummary = Record<NoiseMetric, number>;
 
-/** One row per metric, each carrying the full aggregate for context. */
+/** The persisted average row carries all three aggregate values as context. */
 export function toReadings(
   measurement: Measurement,
   context: DeviceContext,
 ): NoiseReadingPayload[] {
   const { metrics, latitude, longitude, recordedAt } = measurement;
-  const byMetric: Record<NoiseMetric, number> = {
-    min: metrics.minDb,
-    max: metrics.maxDb,
-    avg: metrics.avgDb,
-  };
 
-  return (Object.keys(byMetric) as NoiseMetric[]).map((metric) => ({
-    timestamp: recordedAt,
-    latitude,
-    longitude,
-    student_id: context.studentId,
-    auth_hash: context.authHash,
-    domain_data: {
-      metric,
-      value_db: byMetric[metric],
-      noise_min_db: metrics.minDb,
-      noise_max_db: metrics.maxDb,
-      noise_avg_db: metrics.avgDb,
-      recording_duration_ms: metrics.durationMs,
-      device_model: context.deviceModel,
-      app_version: context.appVersion,
+  return [
+    {
+      timestamp: recordedAt,
+      latitude,
+      longitude,
+      student_id: context.studentId,
+      auth_hash: context.authHash,
+      domain_data: {
+        metric: "avg",
+        value_db: metrics.avgDb,
+        noise_min_db: metrics.minDb,
+        noise_max_db: metrics.maxDb,
+        noise_avg_db: metrics.avgDb,
+        recording_duration_ms: metrics.durationMs,
+        device_model: context.deviceModel,
+        app_version: context.appVersion,
+      },
     },
-  }));
+  ];
 }
 
 /**

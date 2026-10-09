@@ -64,7 +64,7 @@
       "expo-asset"
     ],
     "extra": {
-      "apiUrl": "http://192.168.1.15:3000",
+      "apiUrl": "http://3.20.255.101:3000",
       "appSecret": "your-app-secret-change-in-production",
       "router": {},
       "eas": {
