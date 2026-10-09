@@ -17,7 +17,7 @@ import {
 import { AudioMetrics } from "@/types/noiseReading";
 import { generateAuthHash } from "@/utils/hash";
 import { useCallback, useState } from "react";
-import { Vibration } from "react-native";
+import { Alert, Vibration } from "react-native";
 import { useAudioRecorder } from "./useAudioRecorder";
 import { StudentIdStatus, useStudentId } from "./useStudentId";
 
@@ -109,11 +109,18 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
       await saveAudioRecords(readings);
       return summarizeReadings(readings);
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "No se pudieron guardar las lecturas.",
+          : "No se pudieron guardar las lecturas.";
+
+      setError(message);
+
+      Alert.alert(
+        "Error",
+        message,
       );
+
       return null;
     } finally {
       setIsCollecting(false);

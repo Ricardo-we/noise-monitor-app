@@ -79,6 +79,9 @@ export function NoiseCollector() {
             onPress={isCollecting ? stopCollecting : handleCollect}
             disabled={!studentId.trim()}
           />
+          {isCollecting && !isRecording && (
+            <ActivityIndicator size="small" color="#F59E0B" />
+            )}
           <Text
             style={[
               styles.buttonLabel,
