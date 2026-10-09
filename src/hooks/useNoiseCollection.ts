@@ -118,10 +118,7 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
 
       setError(message);
 
-      Alert.alert(
-        "Error",
-        message,
-      );
+      Alert.alert("Error", message);
 
       return null;
     } finally {
