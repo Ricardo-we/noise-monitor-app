@@ -29,9 +29,8 @@ export async function saveAudioRecord(
 }
 
 /**
- * Sube en paralelo las filas de una medición (min/max/avg) y rechaza si alguna
- * falla. Cada fila es una petición independiente: un fallo parcial deja 1 o 2 de
- * 3 guardadas, igual que antes de pasar por la API.
+ * Sube las filas de una medición. En el flujo actual solo se persiste la fila
+ * promedio, que incluye los valores min, max y avg en `domain_data`.
  */
 export async function saveAudioRecords(
   readings: NoiseReadingPayload[],

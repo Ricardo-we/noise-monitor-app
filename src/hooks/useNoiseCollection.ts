@@ -16,7 +16,7 @@ import {
 } from "@/services/location";
 import { AudioMetrics } from "@/types/noiseReading";
 import { generateAuthHash } from "@/utils/hash";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Alert, Vibration } from "react-native";
 import { useAudioRecorder } from "./useAudioRecorder";
 import { StudentIdStatus, useStudentId } from "./useStudentId";
@@ -44,6 +44,7 @@ export interface UseNoiseCollectionReturn {
 export function useNoiseCollection(): UseNoiseCollectionReturn {
   const [isCollecting, setIsCollecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isCollectingRef = useRef(false);
 
   const { studentId, status: studentIdStatus, register } = useStudentId();
   const {
@@ -55,7 +56,7 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
   } = useAudioRecorder();
 
   const collect = useCallback(async (): Promise<ReadingSummary | null> => {
-    if (isCollecting) return null;
+    if (isCollectingRef.current) return null;
 
     // The carné is validated and persisted by the setup screen, so reaching
     // this point already means the student is registered.
@@ -65,6 +66,7 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
       return null;
     }
 
+    isCollectingRef.current = true;
     setError(null);
     setIsCollecting(true);
     Vibration.vibrate(50);
@@ -123,11 +125,14 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
 
       return null;
     } finally {
+      isCollectingRef.current = false;
       setIsCollecting(false);
     }
-  }, [isCollecting, studentId, requestMic, start]);
+  }, [studentId, requestMic, start]);
 
   const stopCollecting = useCallback(async () => {
+    if (!isCollectingRef.current) return;
+
     Vibration.vibrate(50);
     // `stop` settles the promise `collect` is awaiting, and `collect` owns
     // every write from there on, so an early stop saves exactly once.
