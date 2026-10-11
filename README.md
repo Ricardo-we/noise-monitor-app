@@ -10,7 +10,19 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Create a `.env` file in the project root with the API settings:
+
+   ```env
+   EXPO_PUBLIC_API_URL=https://api.quick-convertor.com
+   EXPO_PUBLIC_API_KEY=
+   ```
+
+   `EXPO_PUBLIC_API_KEY` is sent as the `x-api-key` request header when set.
+   Expo embeds `EXPO_PUBLIC_*` values in the client bundle, so do not put a
+   private server secret here. The API server must allow the `x-api-key` header
+   through CORS if the web app is served from another origin.
+
+3. Start the app
 
    ```bash
    npx expo start
