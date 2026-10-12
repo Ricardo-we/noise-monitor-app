@@ -1,6 +1,7 @@
 import { SaveAudioRecordError } from "@/types/noiseReading";
 import {
   API_URL,
+  API_KEY,
   MAX_ATTEMPTS,
   REQUEST_TIMEOUT_MS,
   RETRYABLE_STATUSES,
@@ -87,6 +88,7 @@ async function sendOnce<T>(apiRequest: ApiRequest): Promise<T> {
       method: apiRequest.method ?? "GET",
       headers: {
         Accept: "application/json",
+        ...(API_KEY ? { "x-api-key": API_KEY } : {}),
         ...(apiRequest.body === undefined
           ? {}
           : { "Content-Type": "application/json" }),

@@ -1,4 +1,3 @@
-import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 /**
@@ -7,10 +6,12 @@ import { Platform } from "react-native";
  * timeouts, política de reintentos y límites del contrato.
  */
 
-const extra = Constants.expoConfig?.extra ?? {};
-
 /** URL base de la API, p. ej. `http://localhost:3000`. */
-const API_BASE_URL = extra.apiUrl ?? "http://localhost:3000";
+const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
+
+/** La clave es opcional mientras el servidor no requiera autenticación. */
+export const API_KEY = process.env.EXPO_PUBLIC_API_KEY ?? "";
 
 /**
  * El emulador de Android alcanza la máquina anfitriona en 10.0.2.2, así que

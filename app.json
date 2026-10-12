@@ -41,6 +41,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withAndroidCleartext",
       [
         "expo-splash-screen",
         {
@@ -64,7 +65,6 @@
       "expo-asset"
     ],
     "extra": {
-      "apiUrl": "http://3.20.255.101:3000",
       "appSecret": "your-app-secret-change-in-production",
       "router": {},
       "eas": {
