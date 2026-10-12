@@ -17,7 +17,7 @@ import {
 import { AudioMetrics } from "@/types/noiseReading";
 import { generateAuthHash } from "@/utils/hash";
 import { useCallback, useRef, useState } from "react";
-import { Alert, Vibration } from "react-native";
+import { Vibration } from "react-native";
 import { useAudioRecorder } from "./useAudioRecorder";
 import { StudentIdStatus, useStudentId } from "./useStudentId";
 
@@ -118,7 +118,7 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
 
       setError(message);
 
-      Alert.alert("Error", message);
+      // Alert.alert("Error", message);
 
       return null;
     } finally {
