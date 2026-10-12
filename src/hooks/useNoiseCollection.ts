@@ -111,11 +111,15 @@ export function useNoiseCollection(): UseNoiseCollectionReturn {
       await saveAudioRecords(readings);
       return summarizeReadings(readings);
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "No se pudieron guardar las lecturas.",
-      );
+          : "No se pudieron guardar las lecturas.";
+
+      setError(message);
+
+      // Alert.alert("Error", message);
+
       return null;
     } finally {
       isCollectingRef.current = false;
